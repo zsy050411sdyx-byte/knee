@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>膝关节术后康复 | Knee Rehab | 무릎 수술 후 재활</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#f7f9fc;color:#222;padding:16px}
+.container{max-width:900px;margin:0 auto}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.lang-buttons button{padding:6px 10px;border:none;border-radius:6px;margin:0 3px;cursor:pointer;background:#e8edf7}
+.lang-buttons button.active{background:#3b7cd3;color:white}
+.video-wrap{position:relative;background:#000;border-radius:12px;overflow:hidden;margin-bottom:16px}
+video{width:100%;display:block;transform:scaleX(-1)}
+.ctrl-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button{padding:10px 14px;border:none;border-radius:8px;font-size:14px;cursor:pointer}
+.btn-primary{background:#3b7cd3;color:white}
+.btn-secondary{background:#e2e8f0}
+.section{background:white;padding:16px;border-radius:12px;margin-bottom:12px;box-shadow:0 2px 8px #00000010}
+h2{font-size:18px;margin-bottom:10px}
+.exercise-item{padding:10px;border-bottom:1px solid #eee}
+.exercise-item:last-child{border-bottom:none}
+.note{color:#b32424;font-size:14px}
+.stats{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
+.stat-card{background:#f0f6ff;padding:10px;border-radius:8px;flex:1;min-width:120px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1 data-i18n="title">膝关节术后康复</h1>
+    <div class="lang-buttons">
+      <button onclick="setLang('zh')" class="active">中</button>
+      <button onclick="setLang('en')">EN</button>
+      <button onclick="setLang('ko')">한</button>
+    </div>
+  </div>
+
+  <div class="video-wrap">
+    <video id="video" autoplay playsinline muted></video>
+  </div>
+
+  <div class="ctrl-row">
+    <button class="btn-primary" id="startCam" data-i18n="startCam">开启摄像头</button>
+    <button class="btn-secondary" id="switchCam" data-i18n="switchCam" disabled>切换镜头</button>
+    <button class="btn-secondary" id="resetCount" data-i18n="resetCount">重置计数</button>
+  </div>
+
+  <div class="section">
+    <h2 data-i18n="countTitle">训练计数 & 计时</h2>
+    <div class="stats">
+      <div class="stat-card"><span data-i18n="count">次数</span>：<span id="countVal">0</span></div>
+      <div class="stat-card"><span data-i18n="timer">计时</span>：<span id="timerVal">00:00</span></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 data-i18n="exerciseList">康复动作列表</h2>
+    <div id="exerciseListWrap"></div>
+  </div>
+
+  <div class="section">
+    <h2 data-i18n="safety">安全须知</h2>
+    <p data-i18n="safetyText" class="note">⚠️ 本页面仅为辅助参考，不能替代医生或康复治疗师指导。疼痛明显时立刻停止训练。</p>
+  </div>
+</div>
+
+<script>
+const i18n = {
+  zh:{
+    title:"膝关节术后康复",
+    startCam:"开启摄像头",
+    switchCam:"切换镜头",
+    resetCount:"重置计数",
+    countTitle:"训练计数 & 计时",
+    count:"次数",
+    timer:"计时",
+    exerciseList:"康复动作列表",
+    safety:"安全须知",
+    safetyText:"⚠️ 本页面仅为辅助参考，不能替代医生或康复治疗师指导。疼痛明显时立刻停止训练。",
+    ex1:"踝泵（早期）",
+    ex1desc:"缓慢勾脚、绷脚，促进下肢血液循环",
+    ex2:"股四头肌等长收缩（早期）",
+    ex2desc:"膝盖贴紧床面，大腿肌肉用力绷紧再放松",
+    ex3:"直腿抬高（早中期）",
+    ex3desc:"膝盖保持伸直，缓慢抬起放下",
+    ex4:"足跟滑动（中期）",
+    ex4desc:"脚跟往臀部方向缓慢滑动，屈膝练习",
+    ex5:"坐位伸膝（中晚期）",
+    ex5desc:"坐姿，小腿缓慢抬起伸直后缓慢放下",
+    ex6:"靠墙静蹲（后期）",
+    ex6desc:"背靠墙轻蹲，角度遵医嘱，不要疼痛"
+  },
+  en:{
+    title:"Knee Post-op Rehabilitation",
+    startCam:"Start Camera",
+    switchCam:"Switch Camera",
+    resetCount:"Reset Counter",
+    countTitle:"Repetition & Timer",
+    count:"Count",
+    timer:"Timer",
+    exerciseList:"Exercise List",
+    safety:"Safety Notice",
+    safetyText:"⚠️ This page is for reference only. It does not replace a doctor or therapist. Stop immediately if you feel significant pain.",
+    ex1:"Ankle Pump (Early)",
+    ex1desc:"Slowly flex and extend ankle to improve circulation",
+    ex2:"Quad Sets (Early)",
+    ex2desc:"Press knee down, tighten thigh muscle then relax",
+    ex3:"Straight Leg Raise (Early-Mid)",
+    ex3desc:"Keep knee straight, lift and lower slowly",
+    ex4:"Heel Slide (Mid)",
+    ex4desc:"Slide heel toward buttock for knee bending",
+    ex5:"Seated Knee Extension (Mid-Late)",
+    ex5desc:"Sit, lift lower leg slowly and lower gently",
+    ex6:"Wall Squat (Late)",
+    ex6desc:"Light wall squat as advised; avoid pain"
+  },
+  ko:{
+    title:"무릎 수술 후 재활",
+    startCam:"카메라 시작",
+    switchCam:"카메라 전환",
+    resetCount:"카운터 초기화",
+    countTitle:"횟수 & 타이머",
+    count:"횟수",
+    timer:"타이머",
+    exerciseList:"운동 목록",
+    safety:"안내사항",
+    safetyText:"⚠️ 이 페이지는 참고용이며 의사나 재활치료사의 지도를 대체할 수 없습니다. 통증이 심하면 즉시 멈추세요.",
+    ex1:"발목 펌프 (초기)",
+    ex1desc:"발목을 천천히 굽혔다 펴서 혈액순환 개선",
+    ex2:"대퇴사두근 등척성 수축 (초기)",
+    ex2desc:"무릎을 대고 허벅지 근육을 조였다 풀기",
+    ex3:"직선 다리 들기 (초중기)",
+    ex3desc:"무릎을 편 상태로 다리를 천천히 들고 내리기",
+    ex4:"발꿈치 슬라이드 (중기)",
+    ex4desc:"발꿈치를 엉덩이 쪽으로 당겨 무릎 굽히기 훈련",
+    ex5:"앉은 자세 무릎 펴기 (중후기)",
+    ex5desc:"앉아서 아랫다리를 천천히 들고 내리기",
+    ex6:"벽에 기대 스쿼트 (후기)",
+    ex6desc:"의사 지시에 따라 가볍게 앉기; 통증 금지"
+  }
+};
+
+const exerciseData = [
+  {k:"ex1",d:"ex1desc"},
+  {k:"ex2",d:"ex2desc"},
+  {k:"ex3",d:"ex3desc"},
+  {k:"ex4",d:"ex4desc"},
+  {k:"ex5",d:"ex5desc"},
+  {k:"ex6",d:"ex6desc"},
+];
+
+let currentLang = "zh";
+let stream = null;
+let facingMode = "user";
+let count = 0;
+let timerSec = 0;
+let timerInterval = null;
+const video = document.getElementById("video");
+const countVal = document.getElementById("countVal");
+const timerVal = document.getElementById("timerVal");
+const startCamBtn = document.getElementById("startCam");
+const switchCamBtn = document.getElementById("switchCam");
+const resetCountBtn = document.getElementById("resetCount");
+
+function setLang(lang){
+  currentLang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const key = el.dataset.i18n;
+    el.innerText = i18n[lang][key];
+  })
+  renderExercises();
+  document.querySelectorAll(".lang-buttons button").forEach(b=>b.classList.remove("active"));
+  event.target && event.target.classList.add("active");
+}
+
+function renderExercises(){
+  const wrap = document.getElementById("exerciseListWrap");
+  wrap.innerHTML = "";
+  exerciseData.forEach(item=>{
+    const div = document.createElement("div");
+    div.className = "exercise-item";
+    div.innerHTML = `<strong>${i18n[currentLang][item.k]}</strong><br>${i18n[currentLang][item.d]}`;
+    wrap.appendChild(div);
+  })
+}
+
+async function startCamera(){
+  if(stream){stream.getTracks().forEach(t=>t.stop())}
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode}});
+    video.srcObject = stream;
+    switchCamBtn.disabled = false;
+    startTimer();
+  }catch(e){alert(currentLang==="ko"?"카메라 권한이 필요합니다":currentLang==="en"?"Camera permission required":"需要摄像头权限")}
+}
+
+function switchCamera(){
+  facingMode = facingMode==="user" ? "environment" : "user";
+  startCamera();
+}
+
+function resetCounter(){
+  count = 0;
+  timerSec = 0;
+  countVal.innerText = count;
+  updateTimerDisplay();
+}
+
+function startTimer(){
+  clearInterval(timerInterval);
+  timerInterval = setInterval(()=>{
+    timerSec++;
+    updateTimerDisplay();
+  },1000);
+}
+
+function updateTimerDisplay(){
+  const m = String(Math.floor(timerSec/60)).padStart(2,"0");
+  const s = String(timerSec%60).padStart(2,"0");
+  timerVal.innerText = `${m}:${s}`;
+}
+
+startCamBtn.onclick = startCamera;
+switchCamBtn.onclick = switchCamera;
+resetCountBtn.onclick = resetCounter;
+renderExercises();
+</script>
+</body>
+</html>
